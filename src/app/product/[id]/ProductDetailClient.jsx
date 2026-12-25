@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "../../../lib/CartContext.jsx";
+import { trackViewItem } from "../../../lib/gtag.js";
 import { getFormulaTheme } from "../../../lib/formulaTheme.js";
 import { hasDiscount, getDiscountPercent } from "../../../lib/pricing.js";
 import { optimizedImageUrl } from "../../../lib/cloudinaryUrl.js";
@@ -16,6 +17,11 @@ export default function ProductDetailClient({ product }) {
   const showDiscount = hasDiscount(product);
   const inCart = items.some((i) => i.id === product.id);
   const images = product.images?.length > 0 ? product.images : [];
+
+  // GA4 view_item — fires once per product viewed (keyed on product id).
+  useEffect(() => {
+    trackViewItem(product);
+  }, [product.id]);
 
   function handleAdd() {
     addItem(product, qty);
