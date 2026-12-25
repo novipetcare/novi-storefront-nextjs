@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect } from "react";
+import { trackAddToCart } from "./gtag.js";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "novi_cart";
@@ -27,6 +28,9 @@ export function CartProvider({ children }) {
   }, [items, hydrated]);
 
   function addItem(product, qty = 1) {
+    // Fire the GA4 event outside the state updater so it runs once per call
+    // (state updaters can run twice in React Strict Mode).
+    trackAddToCart(product, qty);
     setItems((prev) => {
       const existing = prev.find((i) => i.id === product.id);
       if (existing) {

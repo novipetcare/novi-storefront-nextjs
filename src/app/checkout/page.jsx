@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCart } from "../../lib/CartContext.jsx";
 import { clientApi } from "../../lib/clientApi.js";
 import { readSavedCoupon } from "../../components/CouponLink.jsx";
+import { trackBeginCheckout, trackPurchase } from "../../lib/gtag.js";
 
 export default function CheckoutPage() {
   const { items, totalAmount, clearCart } = useCart();
@@ -34,6 +35,15 @@ export default function CheckoutPage() {
   // The discount shown here is only a preview. The server recalculates it
   // from its own prices when the order is created, and that is what is charged.
   const payable = coupon ? coupon.total_amount : totalAmount;
+
+  // GA4 begin_checkout — fires once, as soon as the checkout page has items.
+  const trackedBeginCheckout = useRef(false);
+  useEffect(() => {
+    if (trackedBeginCheckout.current || items.length === 0) return;
+    trackedBeginCheckout.current = true;
+    trackBeginCheckout(items, totalAmount);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items]);
 
   async function checkCoupon(code, silent = false) {
     setCouponBusy(true);
@@ -154,6 +164,15 @@ export default function CheckoutPage() {
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
+            });
+            // GA4 purchase — fired here (payment verified, cart still intact)
+            // rather than on the success page, which carries no order data.
+            // order_id as transaction_id keeps GA4 de-duplicating reloads.
+            trackPurchase({
+              transactionId: order_id,
+              valuePaise: payable,
+              items,
+              coupon: coupon ? coupon.code : undefined,
             });
             clearCart();
             router.push(`/order-success/${order_id}`);

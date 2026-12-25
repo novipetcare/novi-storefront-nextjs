@@ -6,6 +6,7 @@ import Footer from "../components/Footer.jsx";
 import CartDrawer from "../components/CartDrawer.jsx";
 import EmailPopup from "../components/EmailPopup.jsx";
 import CouponLink from "../components/CouponLink.jsx";
+import Analytics from "../components/Analytics.jsx";
 import { fraunces, inter } from "../lib/fonts.js";
 
 const SITE_URL = "https://novipets.in";
@@ -67,6 +68,7 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body>
+        <Analytics />
         <CartProvider>
           <AnnouncementBar />
           <Header />
