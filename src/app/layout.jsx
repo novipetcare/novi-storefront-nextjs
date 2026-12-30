@@ -23,6 +23,14 @@ export const metadata = {
   },
   description:
     "Premium, India-specific dog shampoos — sulphate-free, paraben-free, pH balanced. Tick & flea defence, everyday care, and gentle puppy formulas.",
+  // Meta (Facebook) domain verification — required for Instagram/Facebook
+  // Shopping (product tagging that links to novipets.in). Renders a
+  // server-side <meta name="facebook-domain-verification" ...> in <head>.
+  verification: {
+    other: {
+      "facebook-domain-verification": "4om7awg9bti9hokn9xnlou98p8g5fh",
+    },
+  },
   alternates: {
     canonical: "/",
   },
